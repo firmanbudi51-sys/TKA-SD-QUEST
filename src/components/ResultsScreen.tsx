@@ -14,6 +14,7 @@ export interface AnswerRecord {
 
 interface ResultsScreenProps {
   mode: GameModeId;
+  editionLabel: string;
   endReason: EndReason;
   studentName: string;
   studentClass: string;
@@ -43,6 +44,7 @@ function formatTime(sec: number): string {
 
 export function ResultsScreen({
   mode,
+  editionLabel,
   endReason,
   studentName,
   studentClass,
@@ -160,6 +162,8 @@ export function ResultsScreen({
               <div>
                 <p className="text-xs font-bold text-[#1D4ED8]">
                   {isRetrySession ? 'Ulangi Soal Salah' : MODE_CONFIGS[mode].title}
+                  <span aria-hidden="true" className="mx-1.5 text-[#94A3B8]">·</span>
+                  <span>{editionLabel}</span>
                   {studentName && (
                     <>
                       <span aria-hidden="true" className="mx-1.5 text-[#94A3B8]">·</span>

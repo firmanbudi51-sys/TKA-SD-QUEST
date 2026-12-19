@@ -19,13 +19,15 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
-import { PASSAGES, Question } from '../data/questions';
+import { Question } from '../data/questions';
+import { ALL_PASSAGES } from '../data/editions';
 import { MathDiagram } from './MathDiagram';
 import { PassagePanel } from './PassagePanel';
 import { AnswerRecord } from './ResultsScreen';
 
 interface PlayingScreenProps {
   modeTitle: string;
+  editionLabel: string;
   isRetrySession: boolean;
   questions: Question[];
   currentIndex: number;
@@ -82,6 +84,7 @@ const PARTICLES = [
 
 export function PlayingScreen({
   modeTitle,
+  editionLabel,
   isRetrySession,
   questions,
   currentIndex,
@@ -122,7 +125,7 @@ export function PlayingScreen({
   const [mobilePassageOpen, setMobilePassageOpen] = useState(true);
 
   const item = questions[currentIndex];
-  const passage = item.passageId ? PASSAGES[item.passageId] : null;
+  const passage = item.passageId ? ALL_PASSAGES[item.passageId] : null;
   const isLast = currentIndex === questions.length - 1;
   const timeUrgent = timeRemaining <= 20;
   const timeWarn = !timeUrgent && timeRemaining <= 60;
@@ -164,6 +167,9 @@ export function PlayingScreen({
             <div className="min-w-0 hidden sm:block">
               <div className="font-display font-bold text-[15px] text-[#0F172A] truncate">
                 {isRetrySession ? 'Ulangi Soal Salah' : modeTitle}
+                <span className="font-sans font-semibold text-xs text-[#64748B] ml-1.5">
+                  · {editionLabel}
+                </span>
               </div>
             </div>
           </div>

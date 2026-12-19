@@ -15,14 +15,24 @@ import {
   Lock,
   CheckCircle2,
   Music,
+  CalendarClock,
 } from 'lucide-react';
 import { GameModeId, HERO_BG_IMAGE, MODE_CONFIGS } from '../data/questions';
+import {
+  AutoEditionStatus,
+  EDITIONS,
+  EDITION_ORDER,
+  EditionSelection,
+} from '../data/editions';
 import { PlayerProgress, getLevelInfo } from '../utils/storage';
 import { TitleLockup } from './TitleLockup';
 
 interface TitleScreenProps {
   selectedMode: GameModeId;
   onSelectMode: (mode: GameModeId) => void;
+  editionSelection: EditionSelection;
+  onSelectEdition: (ed: EditionSelection) => void;
+  autoStatus: AutoEditionStatus;
   includeAquariumBonus: boolean;
   onToggleAquariumBonus: () => void;
   onStart: () => void;
@@ -46,6 +56,9 @@ function ModeIcon({ id }: { id: GameModeId }) {
 export function TitleScreen({
   selectedMode,
   onSelectMode,
+  editionSelection,
+  onSelectEdition,
+  autoStatus,
   includeAquariumBonus,
   onToggleAquariumBonus,
   onStart,
@@ -157,14 +170,57 @@ export function TitleScreen({
         <div className="w-full max-w-[680px] animate-pop-in">
           <TitleLockup />
 
-          <p className="mt-3 text-[16px] sm:text-[17px] leading-relaxed text-[#1E293B] max-w-[540px] font-medium">
+          <p className="mt-3 text-[16px] sm:text-[17px] leading-relaxed text-[#1E293B] max-w-[560px] font-medium">
             Latihan seru soal <span className="font-bold text-[#0F172A]">Pilihan Ganda</span> dan{' '}
-            <span className="font-bold text-[#0F172A]">PGK Kategori</span> lengkap dengan pembahasan langsung,
-            panel teks bacaan, nyawa, bonus streak, dan ringkasan skor per elemen.
+            <span className="font-bold text-[#0F172A]">PGK Kategori</span> dengan{' '}
+            <span className="font-bold text-[#0F172A]">pembaruan soal baru otomatis setiap 2 hari</span>.
           </p>
 
+          {/* 2-Day Rotating Edition Strip */}
+          <div className="mt-4 flex flex-col gap-2">
+            <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-white/85 border border-[#DCE5F2] rounded-xl w-fit">
+              <button
+                type="button"
+                onClick={() => onSelectEdition('auto')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                  editionSelection === 'auto'
+                    ? 'bg-[#1D4ED8] text-white'
+                    : 'text-[#475569] hover:text-[#0F172A]'
+                }`}
+              >
+                Otomatis (2 Hari)
+              </button>
+              {EDITION_ORDER.map((edKey) => (
+                <button
+                  key={edKey}
+                  type="button"
+                  onClick={() => onSelectEdition(edKey)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    editionSelection === edKey
+                      ? 'bg-[#1D4ED8] text-white'
+                      : 'text-[#475569] hover:text-[#0F172A]'
+                  }`}
+                >
+                  {EDITIONS[edKey].shortLabel}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-semibold text-[#334155] tabular-nums">
+              <CalendarClock className="w-3.5 h-3.5 text-[#1D4ED8] shrink-0" />
+              <span>
+                Aktif:{' '}
+                <strong className="text-[#0F172A]">
+                  {EDITIONS[editionSelection === 'auto' ? autoStatus.activeEditionId : editionSelection].title}
+                </strong>
+              </span>
+              <span aria-hidden="true" className="text-[#94A3B8]">·</span>
+              <span>Update berikutnya dalam {autoStatus.countdownText}</span>
+            </div>
+          </div>
+
           {/* 4 Game Modes */}
-          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Pilih mode bermain">
+          <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Pilih mode bermain">
             {MODE_ORDER.map((id) => {
               const cfg = MODE_CONFIGS[id];
               const isSelected = selectedMode === id;

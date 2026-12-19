@@ -6,8 +6,13 @@ import {
   MODE_CONFIGS,
   QUESTION_TIME_LIMIT_SECONDS,
   Question,
-  buildQuestionList,
 } from './data/questions';
+import {
+  EDITIONS,
+  EditionSelection,
+  buildEditionQuestionList,
+  getAutoEditionStatus,
+} from './data/editions';
 import {
   playCorrect,
   playGameOver,
@@ -46,7 +51,12 @@ export default function App() {
   const [progress, setProgress] = useState<PlayerProgress>(() => loadProgress());
   const [phase, setPhase] = useState<GamePhase>('TITLE_MENU');
   const [selectedMode, setSelectedMode] = useState<GameModeId>('math');
+  const [editionSelection, setEditionSelection] = useState<EditionSelection>('auto');
+  const [autoStatus, setAutoStatus] = useState(() => getAutoEditionStatus());
   const [includeAquariumBonus, setIncludeAquariumBonus] = useState(true);
+
+  const activeEditionId = editionSelection === 'auto' ? autoStatus.activeEditionId : editionSelection;
+  const activeEditionLabel = EDITIONS[activeEditionId].shortLabel;
 
   const [showNameModal, setShowNameModal] = useState(false);
   const [startAfterAuth, setStartAfterAuth] = useState(false);
@@ -91,6 +101,14 @@ export default function App() {
   useEffect(() => {
     saveProgress(progress);
   }, [progress]);
+
+  // Keep 2-day auto-update edition status & countdown fresh every minute
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setAutoStatus(getAutoEditionStatus());
+    }, 60_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const isModalOpen = showNameModal || showRankModal || showResetModal;
 
@@ -308,9 +326,9 @@ export default function App() {
 
   const startSessionNow = useCallback(() => {
     playStart(progress.muted);
-    const list = buildQuestionList(selectedMode, includeAquariumBonus);
+    const list = buildEditionQuestionList(activeEditionId, selectedMode, includeAquariumBonus);
     initSession(list, selectedMode, false);
-  }, [includeAquariumBonus, initSession, progress.muted, selectedMode]);
+  }, [activeEditionId, includeAquariumBonus, initSession, progress.muted, selectedMode]);
 
   const handleStartGame = useCallback(() => {
     if (!progress.studentName.trim() || !progress.tokenVerified) {
@@ -615,6 +633,12 @@ export default function App() {
             playSelect(progress.muted);
             setSelectedMode(m);
           }}
+          editionSelection={editionSelection}
+          onSelectEdition={(ed) => {
+            playSelect(progress.muted);
+            setEditionSelection(ed);
+          }}
+          autoStatus={autoStatus}
           includeAquariumBonus={includeAquariumBonus}
           onToggleAquariumBonus={() => {
             playTap(progress.muted);
@@ -642,6 +666,7 @@ export default function App() {
       {phase === 'RESULTS' && (
         <ResultsScreen
           mode={selectedMode}
+          editionLabel={activeEditionLabel}
           endReason={endReason}
           studentName={progress.studentName}
           studentClass={progress.studentClass}
@@ -673,6 +698,7 @@ export default function App() {
       {(phase === 'PLAYING' || phase === 'PAUSED') && (
         <PlayingScreen
           modeTitle={MODE_CONFIGS[selectedMode].title}
+          editionLabel={activeEditionLabel}
           isRetrySession={isRetrySession}
           questions={questions}
           currentIndex={currentIndex}
