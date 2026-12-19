@@ -1,0 +1,6 @@
+{
+  "name": "TKA SD Quest 2026/2027",
+  "description": "Game edukasi interaktif latihan TKA SD/MI 2026/2027 untuk Matematika dan Bahasa Indonesia (format PG dan PGK Kategori) lengkap dengan pembahasan, mode permainan, dan ringkasan skor per elemen.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
